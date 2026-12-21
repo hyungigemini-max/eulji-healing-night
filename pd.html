@@ -29,7 +29,6 @@
       overflow: hidden;
     }
 
-    /* 비밀번호 잠금 오버레이 */
     #lockScreen {
       position: fixed; inset: 0; z-index: 999;
       background: rgba(20, 33, 61, 0.92);
@@ -52,23 +51,39 @@
     header {
       background: var(--navy);
       color: #fff;
-      padding: 14px 24px;
+      padding: 12px 22px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    header h1 { font-size: 1.15rem; font-weight: 800; }
+    header h1 { font-size: 1.1rem; font-weight: 800; }
     .mode-pill {
-      font-size: 0.8rem; font-weight: 800; padding: 4px 10px;
+      font-size: 0.78rem; font-weight: 800; padding: 4px 10px;
       border-radius: 999px; background: rgba(255,255,255,0.16);
     }
+
+    /* 방송 연출 툴바 (긴급 공지 + 럭키드로우) */
+    .studio-bar {
+      background: #FFFDF8;
+      border-bottom: 1.5px solid rgba(200, 157, 70, 0.35);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .studio-bar input {
+      flex: 1; min-width: 220px;
+      padding: 8px 12px; border: 1.5px solid #DDD6C5; border-radius: 8px; font-size: 0.88rem;
+    }
+    .divider { width: 1px; height: 26px; background: #E0D8C8; margin: 0 4px; }
 
     .grid {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 1.15fr 1.1fr;
-      gap: 16px;
-      padding: 16px;
+      grid-template-columns: 1fr 1.2fr 1.1fr;
+      gap: 14px;
+      padding: 14px;
       min-height: 0;
     }
 
@@ -83,22 +98,23 @@
     }
 
     .col-head {
-      padding: 14px 18px;
+      padding: 12px 16px;
       border-bottom: 1px solid #EEE;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 800;
       background: #FCF9F2;
+      font-size: 0.92rem;
     }
 
     .col-body {
       flex: 1;
       overflow-y: auto;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .card {
@@ -107,77 +123,65 @@
       padding: 12px 14px;
       background: #FFFDF9;
     }
-    .card.picked {
-      border-color: var(--gold);
-      background: #FDF7E6;
-    }
+    .card.picked { border-color: var(--gold); background: #FDF7E6; }
+    .card.selected { box-shadow: 0 0 0 2px var(--blue); }
 
     .card-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: var(--sub);
-      margin-bottom: 6px;
-      font-weight: 700;
+      display: flex; justify-content: space-between; font-size: 0.84rem;
+      color: var(--sub); margin-bottom: 6px; font-weight: 700;
     }
-
     .badge-req {
       background: #E8F0FE; color: var(--blue);
-      padding: 2px 8px; border-radius: 6px; font-size: 0.78rem;
+      padding: 2px 8px; border-radius: 6px; font-size: 0.76rem;
+    }
+    .card-text { font-size: 0.95rem; font-weight: 600; line-height: 1.45; margin-bottom: 10px; }
+    .saved-reply {
+      font-size: 0.82rem; color: #8A6518; background: #FAF2DC;
+      padding: 6px 10px; border-radius: 6px; margin-bottom: 8px; font-weight: 700;
     }
 
-    .card-text {
-      font-size: 0.98rem;
-      font-weight: 600;
-      line-height: 1.45;
-      margin-bottom: 10px;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
 
     button {
-      border: none;
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: opacity 0.15s;
+      border: none; border-radius: 8px; padding: 7px 11px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: opacity 0.15s;
     }
     button:hover { opacity: 0.88; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .btn-approve { background: var(--green); color: #fff; }
     .btn-reject { background: var(--red); color: #fff; }
     .btn-pick { background: var(--gold); color: #fff; }
     .btn-yt { background: #FF0000; color: #fff; }
     .btn-play { background: var(--navy); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
     .btn-ghost { background: #EEEAE0; color: var(--navy); }
 
-    .reply-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
+    /* 고정 PD 답변 입력창 (폴링 갱신에도 글자 유지) */
+    .fixed-reply-bar {
+      border-top: 2px solid rgba(200, 157, 70, 0.45);
+      background: #FCF9F2;
+      padding: 12px 14px;
     }
-    .reply-row input {
-      flex: 1; padding: 7px 10px; border: 1px solid #D5D0C3; border-radius: 8px; font-size: 0.85rem;
+    .fixed-reply-target {
+      font-size: 0.8rem; font-weight: 800; color: var(--blue); margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .fixed-reply-row { display: flex; gap: 6px; }
+    .fixed-reply-row input {
+      flex: 1; padding: 9px 10px; border: 1.5px solid #D5D0C3; border-radius: 8px; font-size: 0.88rem;
     }
 
-    /* 우측 음악 관리 탭 */
-    .tabs {
-      display: flex;
-      border-bottom: 1px solid #EEE;
-      background: #FAF7F0;
-    }
+    .tabs { display: flex; border-bottom: 1px solid #EEE; background: #FAF7F0; }
     .tab {
-      flex: 1; padding: 10px; text-align: center; font-weight: 800; font-size: 0.85rem;
+      flex: 1; padding: 10px 6px; text-align: center; font-weight: 800; font-size: 0.82rem;
       cursor: pointer; color: var(--sub); border-bottom: 3px solid transparent;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
     }
-    .tab.active {
-      color: var(--navy); border-bottom-color: var(--gold); background: #fff;
+    .tab.active { color: var(--navy); border-bottom-color: var(--gold); background: #fff; }
+    .tab-badge {
+      background: var(--red); color: #fff; font-size: 0.72rem;
+      padding: 1px 6px; border-radius: 999px;
     }
 
     .form-group { margin-bottom: 10px; }
@@ -186,10 +190,10 @@
       width: 100%; padding: 9px 10px; border: 1.5px solid #DDD6C5; border-radius: 8px; font-family: inherit; font-size: 0.9rem;
     }
 
-    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
     .chip {
-      background: #F4ECD8; color: #7C5A14; padding: 5px 10px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; cursor: pointer; border: 1px solid rgba(200,157,70,0.4);
+      background: #F4ECD8; color: #7C5A14; padding: 4px 9px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700; cursor: pointer; border: 1px solid rgba(200,157,70,0.4);
     }
 
     .set-item {
@@ -198,8 +202,8 @@
     }
     .set-item.active { border: 2px solid var(--gold); background: #FDF7E6; }
     .set-info { min-width: 0; }
-    .set-info .t { font-weight: 800; font-size: 0.92rem; }
-    .set-info .a { font-size: 0.8rem; color: var(--sub); }
+    .set-info .t { font-weight: 800; font-size: 0.9rem; }
+    .set-info .a { font-size: 0.78rem; color: var(--sub); }
   </style>
 </head>
 <body>
@@ -220,6 +224,18 @@
     </div>
   </header>
 
+  <!-- 상단 방송 연출 툴바: 긴급 공지 + 럭키드로우 -->
+  <div class="studio-bar">
+    <span style="font-weight:800; font-size:0.86rem;">📢 긴급 공지</span>
+    <div id="annPresets" style="display:flex; gap:5px;"></div>
+    <input id="annInput" placeholder="전광판 상단에 띄울 공지 문구 입력..." />
+    <button class="btn-play" onclick="sendAnnouncement()">공지 송출</button>
+    <button class="btn-ghost" onclick="clearAnnouncement()">공지 내리기</button>
+    <div class="divider"></div>
+    <button class="btn-pick" onclick="runLuckyDraw()">🎁 사연 랜덤 추첨</button>
+    <button class="btn-reject" id="closeLuckyBtn" style="display:none;" onclick="closeLuckyDraw()">당첨 화면 닫기</button>
+  </div>
+
   <div class="grid">
     <!-- 1열: 승인 대기 -->
     <section class="col">
@@ -230,20 +246,32 @@
       <div class="col-body" id="pendingList"></div>
     </section>
 
-    <!-- 2열: 송출 중 -->
+    <!-- 2열: 송출 중 + 하단 고정 답변 입력창 -->
     <section class="col">
       <div class="col-head">
         <span>📡 송출 중 (ON AIR)</span>
         <button class="btn-ghost" onclick="LiveStore.setHighlight('')">PD PICK 해제</button>
       </div>
       <div class="col-body" id="approvedList"></div>
+      <div class="fixed-reply-bar">
+        <div class="fixed-reply-target">
+          <span id="replyTargetLabel">카드의 [💬 답변 선택]을 누르면 여기에 고정됩니다</span>
+          <button class="btn-ghost" style="padding:3px 8px; font-size:0.74rem;" onclick="clearReplyTarget()">선택 해제</button>
+        </div>
+        <div class="fixed-reply-row">
+          <input id="fixedReplyInput" placeholder="PD 답변을 입력하세요 (새 사연이 와도 지워지지 않습니다)" />
+          <button class="btn-blue" id="fixedReplyBtn" onclick="submitFixedReply()">답변 + PICK</button>
+        </div>
+      </div>
     </section>
 
     <!-- 3열: 음악 & 셋리스트 관리 -->
     <section class="col">
       <div class="tabs">
-        <div class="tab active" onclick="switchTab('setlist', this)">📋 셋리스트 (10)</div>
-        <div class="tab" onclick="switchTab('requests', this)">🎵 신청곡 대기열</div>
+        <div class="tab active" onclick="switchTab('setlist', this)">📋 셋리스트</div>
+        <div class="tab" onclick="switchTab('requests', this)">
+          🎵 신청곡 <span class="tab-badge" id="reqBadge" style="display:none;">0</span>
+        </div>
         <div class="tab" onclick="switchTab('manual', this)">✏️ 직접 수정</div>
       </div>
 
@@ -267,7 +295,7 @@
           <input id="mReq" placeholder="예: 행정팀 김과장" />
         </div>
         <div class="form-group">
-          <label>PD 한 줄 곡 소개 (아래 원클릭 버튼 활용)</label>
+          <label>PD 한 줄 곡 소개</label>
           <div class="preset-chips" id="presetChips"></div>
           <textarea id="mIntro" rows="3"></textarea>
         </div>
@@ -302,22 +330,94 @@
       document.getElementById("tabManual").style.display = name === "manual" ? "flex" : "none";
     }
 
-    // 원클릭 멘트 프리셋 생성
+    // 프리셋 생성
     document.getElementById("presetChips").innerHTML = INTRO_PRESETS.map(
-      (p) => `<span class="chip" onclick="document.getElementById('mIntro').value='${p.text}'">${p.label}</span>`
+      (p, i) => `<span class="chip" onclick="applyIntroPreset(${i})">${p.label}</span>`
     ).join("");
+    function applyIntroPreset(i) {
+      document.getElementById("mIntro").value = INTRO_PRESETS[i].text;
+    }
 
-    let currentState = { nowPlaying: {}, messages: {} };
+    document.getElementById("annPresets").innerHTML = ANNOUNCE_PRESETS.map(
+      (p, i) => `<span class="chip" onclick="applyAnnPreset(${i})">${p.label}</span>`
+    ).join("");
+    function applyAnnPreset(i) {
+      document.getElementById("annInput").value = ANNOUNCE_PRESETS[i].text;
+    }
+
+    let currentState = { nowPlaying: {}, announcement: "", luckyDraw: null, messages: {} };
+    let selectedReplyId = "";
+
+    // 작은따옴표(') 안전한 YT 검색 헬퍼
+    function openSetlistYT(idx) {
+      const s = DEFAULT_SETLIST[idx];
+      if (s) openYouTubeMusic(s.artist, s.title);
+    }
+    function openMsgYT(id) {
+      const m = currentState.messages[id];
+      if (m) openYouTubeMusic(m.songArtist, m.songTitle);
+    }
+
+    function selectReplyTarget(id) {
+      const m = currentState.messages[id];
+      if (!m) return;
+      selectedReplyId = id;
+      document.getElementById("replyTargetLabel").textContent = `답변 대상: ${m.nickname}`;
+      document.getElementById("fixedReplyInput").value = m.pdReply || "";
+      document.getElementById("fixedReplyInput").focus();
+      renderApproved(currentState);
+    }
+
+    function clearReplyTarget() {
+      selectedReplyId = "";
+      document.getElementById("replyTargetLabel").textContent = "카드의 [💬 답변 선택]을 누르면 여기에 고정됩니다";
+      document.getElementById("fixedReplyInput").value = "";
+      renderApproved(currentState);
+    }
+
+    async function submitFixedReply() {
+      if (!selectedReplyId) return alert("먼저 위 목록에서 [💬 답변 선택]을 눌러 대상을 지정해 주세요!");
+      const text = document.getElementById("fixedReplyInput").value.trim();
+      const btn = document.getElementById("fixedReplyBtn");
+      btn.disabled = true;
+      btn.textContent = "송출 중...";
+      try {
+        await LiveStore.replyAndPick(selectedReplyId, text);
+        clearReplyTarget();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "답변 + PICK";
+      }
+    }
+
+    async function sendAnnouncement() {
+      const text = document.getElementById("annInput").value.trim();
+      if (!text) return alert("공지 문구를 입력해 주세요.");
+      await LiveStore.setAnnouncement(text);
+    }
+    async function clearAnnouncement() {
+      document.getElementById("annInput").value = "";
+      await LiveStore.setAnnouncement("");
+    }
+
+    async function runLuckyDraw() {
+      const approved = Object.values(currentState.messages || {}).filter((m) => m.status === "approved");
+      if (!approved.length) return alert("승인된 사연이 아직 없습니다!");
+      const pick = approved[Math.floor(Math.random() * approved.length)];
+      if (!confirm(`당첨자: ${pick.nickname}\n"${pick.text}"\n\n전광판에 당첨 화면을 띄울까요?`)) return;
+      await LiveStore.setLuckyDraw({ nickname: pick.nickname, text: pick.text });
+    }
+    async function closeLuckyDraw() {
+      await LiveStore.setLuckyDraw(null);
+    }
 
     function playSetlistItem(idx) {
       const s = DEFAULT_SETLIST[idx];
       LiveStore.setNowPlaying({
-        title: s.title,
-        artist: s.artist,
-        tag: s.tag,
-        intro: s.intro,
-        requester: "",
-        sourceId: s.id
+        title: s.title, artist: s.artist, tag: s.tag,
+        intro: s.intro, requester: "", sourceId: s.id
       });
     }
 
@@ -339,13 +439,6 @@
       await LiveStore.updateMessage(id, { playStatus: "done" });
     }
 
-    function sendReply(id) {
-      const input = document.getElementById(`reply_${id}`);
-      if (!input) return;
-      LiveStore.updateMessage(id, { pdReply: input.value.trim() });
-      LiveStore.setHighlight(id);
-    }
-
     function applyManualTrack() {
       LiveStore.setNowPlaying({
         title: document.getElementById("mTitle").value.trim(),
@@ -358,16 +451,49 @@
       alert("화면이 업데이트되었습니다!");
     }
 
+    function renderApproved(state) {
+      const approved = Object.values(state.messages || {})
+        .filter((m) => m.status === "approved")
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      document.getElementById("approvedList").innerHTML = approved.length
+        ? approved.map((m) => `
+            <div class="card ${m.highlighted ? "picked" : ""} ${selectedReplyId === m.id ? "selected" : ""}">
+              <div class="card-meta">
+                <span>${escapeHtml(m.nickname)} ${m.highlighted ? "⭐ PICK" : ""}</span>
+                ${m.type === "request" ? `<span class="badge-req">🎵 ${escapeHtml(m.songTitle)}</span>` : ""}
+              </div>
+              <div class="card-text">${escapeHtml(m.text)}</div>
+              ${m.pdReply ? `<div class="saved-reply">🎙️ 답변: ${escapeHtml(m.pdReply)}</div>` : ""}
+              <div class="btn-row">
+                <button class="btn-blue" onclick="selectReplyTarget('${m.id}')">💬 답변 선택</button>
+                <button class="btn-pick" onclick="LiveStore.setHighlight('${m.id}')">★ PICK</button>
+                ${m.type === "request" ? `
+                  <button class="btn-yt" onclick="openMsgYT('${m.id}')">YT</button>
+                  <button class="btn-play" onclick="playRequestMessage('${m.id}')">▶ 송출</button>
+                ` : ""}
+                <button class="btn-ghost" onclick="LiveStore.deleteMessage('${m.id}')">삭제</button>
+              </div>
+            </div>
+          `).join("")
+        : `<p style="color:#888; text-align:center; margin-top:30px;">승인된 메시지가 여기 표시됩니다.</p>`;
+    }
+
     LiveStore.subscribe((state) => {
       currentState = state;
       const msgs = Object.values(state.messages || {}).sort((a, b) => b.createdAt - a.createdAt);
       const pending = msgs.filter((m) => m.status === "pending");
       const approved = msgs.filter((m) => m.status === "approved");
       const requests = approved.filter((m) => m.type === "request");
+      const unplayedCount = requests.filter((m) => m.playStatus !== "done").length;
 
       document.getElementById("pendingCount").textContent = `${pending.length}건`;
+      document.getElementById("closeLuckyBtn").style.display = state.luckyDraw ? "inline-block" : "none";
 
-      // 1열: 승인 대기
+      const badge = document.getElementById("reqBadge");
+      badge.textContent = unplayedCount;
+      badge.style.display = unplayedCount > 0 ? "inline-block" : "none";
+
       document.getElementById("pendingList").innerHTML = pending.length
         ? pending.map((m) => `
             <div class="card">
@@ -385,32 +511,8 @@
           `).join("")
         : `<p style="color:#888; text-align:center; margin-top:30px;">대기 중인 메시지가 없습니다.</p>`;
 
-      // 2열: 송출 중
-      document.getElementById("approvedList").innerHTML = approved.length
-        ? approved.map((m) => `
-            <div class="card ${m.highlighted ? "picked" : ""}">
-              <div class="card-meta">
-                <span>${escapeHtml(m.nickname)} ${m.highlighted ? "⭐ PICK" : ""}</span>
-                ${m.type === "request" ? `<span class="badge-req">🎵 ${escapeHtml(m.songTitle)}</span>` : ""}
-              </div>
-              <div class="card-text">${escapeHtml(m.text)}</div>
-              <div class="btn-row">
-                <button class="btn-pick" onclick="LiveStore.setHighlight('${m.id}')">★ PD PICK</button>
-                ${m.type === "request" ? `
-                  <button class="btn-yt" onclick="openYouTubeMusic('${escapeHtml(m.songArtist)}','${escapeHtml(m.songTitle)}')">YT 검색</button>
-                  <button class="btn-play" onclick="playRequestMessage('${m.id}')">▶ 곡 송출</button>
-                ` : ""}
-                <button class="btn-ghost" onclick="LiveStore.deleteMessage('${m.id}')">삭제</button>
-              </div>
-              <div class="reply-row">
-                <input id="reply_${m.id}" value="${escapeHtml(m.pdReply || "")}" placeholder="PD 답변 입력 후 송출..." />
-                <button class="btn-play" onclick="sendReply('${m.id}')">답변 송출</button>
-              </div>
-            </div>
-          `).join("")
-        : `<p style="color:#888; text-align:center; margin-top:30px;">승인된 메시지가 여기 표시됩니다.</p>`;
+      renderApproved(state);
 
-      // 3열 - 셋리스트
       const activeId = state.nowPlaying ? state.nowPlaying.sourceId : "";
       document.getElementById("tabSetlist").innerHTML = DEFAULT_SETLIST.map((s, idx) => `
         <div class="set-item ${activeId === s.id ? "active" : ""}">
@@ -419,13 +521,12 @@
             <div class="a">${escapeHtml(s.artist)} · ${escapeHtml(s.tag)}</div>
           </div>
           <div class="btn-row" style="flex-shrink:0;">
-            <button class="btn-yt" onclick="openYouTubeMusic('${escapeHtml(s.artist)}','${escapeHtml(s.title)}')">YT</button>
+            <button class="btn-yt" onclick="openSetlistYT(${idx})">YT</button>
             <button class="btn-play" onclick="playSetlistItem(${idx})">송출</button>
           </div>
         </div>
       `).join("");
 
-      // 3열 - 신청곡 대기열
       document.getElementById("tabRequests").innerHTML = requests.length
         ? requests.map((m) => `
             <div class="set-item ${activeId === m.id ? "active" : ""}">
@@ -434,7 +535,7 @@
                 <div class="a">${escapeHtml(m.songArtist || "가수 미입력")} · 신청: ${escapeHtml(m.nickname)}</div>
               </div>
               <div class="btn-row" style="flex-shrink:0;">
-                <button class="btn-yt" onclick="openYouTubeMusic('${escapeHtml(m.songArtist)}','${escapeHtml(m.songTitle)}')">YT</button>
+                <button class="btn-yt" onclick="openMsgYT('${m.id}')">YT</button>
                 <button class="btn-play" onclick="playRequestMessage('${m.id}')">송출</button>
               </div>
             </div>
