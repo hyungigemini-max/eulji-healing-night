@@ -6,8 +6,6 @@
   <title>참여하기 — The Healing of Night EULJI</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet" />
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="config.js"></script>
   <style>
     :root {
@@ -29,121 +27,66 @@
       margin: 0 auto;
     }
 
-    header {
-      text-align: center;
-      margin-bottom: 16px;
-    }
+    header { text-align: center; margin-bottom: 16px; }
     header h1 {
       font-family: 'Noto Serif KR', serif;
-      font-size: 1.35rem;
-      font-weight: 900;
-      margin-bottom: 6px;
+      font-size: 1.35rem; font-weight: 900; margin-bottom: 6px;
     }
     .live-pill {
-      display: inline-block;
-      background: var(--coral);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 999px;
-      letter-spacing: 0.8px;
+      display: inline-block; background: var(--coral); color: #fff;
+      font-size: 0.72rem; font-weight: 800; padding: 3px 10px;
+      border-radius: 999px; letter-spacing: 0.8px;
     }
 
     .now-strip {
-      background: #fff;
-      border: 1.5px solid rgba(200, 157, 70, 0.5);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
+      background: #fff; border: 1.5px solid rgba(200, 157, 70, 0.5);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 16px;
       box-shadow: 0 6px 16px rgba(20, 33, 61, 0.05);
     }
     .now-strip .lbl { font-size: 0.72rem; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
     .now-strip .trk { font-size: 1rem; font-weight: 800; }
 
     .form-card {
-      background: #fff;
-      border: 2px solid rgba(200, 157, 70, 0.55);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 22px;
+      background: #fff; border: 2px solid rgba(200, 157, 70, 0.55);
+      border-radius: 18px; padding: 18px; margin-bottom: 22px;
       box-shadow: 0 10px 24px rgba(20, 33, 61, 0.06);
     }
 
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .mode-btn {
-      padding: 10px;
-      border-radius: 10px;
-      border: 1.5px solid #E5DFD2;
-      background: #FAF7F0;
-      font-weight: 800;
-      font-size: 0.9rem;
-      color: var(--sub);
-      cursor: pointer;
+      padding: 10px; border-radius: 10px; border: 1.5px solid #E5DFD2;
+      background: #FAF7F0; font-weight: 800; font-size: 0.9rem; color: var(--sub); cursor: pointer;
     }
-    .mode-btn.active {
-      background: var(--navy);
-      color: #fff;
-      border-color: var(--navy);
-    }
+    .mode-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.82rem; font-weight: 800; color: var(--sub); margin-bottom: 5px; }
     .field input, .field textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid #DDD6C5;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      background: #FFFDF9;
+      width: 100%; padding: 11px 12px; border: 1.5px solid #DDD6C5;
+      border-radius: 10px; font-family: inherit; font-size: 0.95rem; background: #FFFDF9;
     }
 
     .submit-btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
       background: linear-gradient(135deg, #D6AD54 0%, #B88B32 100%);
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
+      color: #fff; font-size: 1rem; font-weight: 800; cursor: pointer;
       box-shadow: 0 6px 16px rgba(184, 139, 50, 0.35);
     }
+    .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .toast {
-      display: none;
-      margin-top: 10px;
-      background: #E8F7EF;
-      color: #16794B;
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 10px;
-      border-radius: 10px;
-      text-align: center;
+      display: none; margin-top: 10px; background: #E8F7EF; color: #16794B;
+      font-size: 0.85rem; font-weight: 700; padding: 10px; border-radius: 10px; text-align: center;
     }
 
     .feed-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 0.95rem; font-weight: 800; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
     }
-
     .feed-list { display: flex; flex-direction: column; gap: 10px; }
     .feed-item {
-      background: rgba(255,255,255,0.9);
-      border: 1px solid #EAE4D7;
-      border-radius: 12px;
-      padding: 12px 14px;
+      background: rgba(255,255,255,0.9); border: 1px solid #EAE4D7;
+      border-radius: 12px; padding: 12px 14px;
     }
     .feed-item.picked { border: 2px solid var(--gold); background: #FFFBF0; }
     .feed-item .who { font-size: 0.82rem; font-weight: 800; color: var(--sub); margin-bottom: 4px; }
@@ -192,7 +135,7 @@
       <textarea id="messageText" rows="3" maxlength="100" placeholder="올 한 해 수고한 동료들에게 한마디 남겨주세요!"></textarea>
     </div>
 
-    <button class="submit-btn" onclick="submitMessage()">메시지 전송하기</button>
+    <button class="submit-btn" id="submitBtn" onclick="submitMessage()">메시지 전송하기</button>
     <div class="toast" id="toast">✨ 전송 완료! PD 승인 후 대강당 스크린에 올라갑니다.</div>
   </div>
 
@@ -204,6 +147,8 @@
 
   <script>
     let currentMode = "chat";
+    let isSubmitting = false;
+
     const savedNick = localStorage.getItem("eulji_nick");
     if (savedNick) document.getElementById("nickname").value = savedNick;
 
@@ -217,6 +162,7 @@
     }
 
     async function submitMessage() {
+      if (isSubmitting) return;
       const nickname = document.getElementById("nickname").value.trim();
       const text = document.getElementById("messageText").value.trim();
       const songTitle = document.getElementById("songTitle").value.trim();
@@ -226,23 +172,35 @@
       if (currentMode === "request" && !songTitle) return alert("신청곡 제목을 입력해 주세요!");
       if (!text) return alert("메시지를 입력해 주세요!");
 
-      localStorage.setItem("eulji_nick", nickname);
+      const btn = document.getElementById("submitBtn");
+      isSubmitting = true;
+      btn.disabled = true;
+      btn.textContent = "전송 중...";
 
-      await LiveStore.addMessage({
-        type: currentMode,
-        nickname,
-        text,
-        songTitle: currentMode === "request" ? songTitle : "",
-        songArtist: currentMode === "request" ? songArtist : ""
-      });
+      try {
+        localStorage.setItem("eulji_nick", nickname);
+        await LiveStore.addMessage({
+          type: currentMode,
+          nickname,
+          text,
+          songTitle: currentMode === "request" ? songTitle : "",
+          songArtist: currentMode === "request" ? songArtist : ""
+        });
 
-      document.getElementById("messageText").value = "";
-      document.getElementById("songTitle").value = "";
-      document.getElementById("songArtist").value = "";
+        document.getElementById("messageText").value = "";
+        document.getElementById("songTitle").value = "";
+        document.getElementById("songArtist").value = "";
 
-      const toast = document.getElementById("toast");
-      toast.style.display = "block";
-      setTimeout(() => (toast.style.display = "none"), 3500);
+        const toast = document.getElementById("toast");
+        toast.style.display = "block";
+        setTimeout(() => (toast.style.display = "none"), 3500);
+      } catch (err) {
+        alert("전송이 잠시 지연되었습니다. 다시 한 번 눌러주세요!");
+      } finally {
+        isSubmitting = false;
+        btn.disabled = false;
+        btn.textContent = "메시지 전송하기";
+      }
     }
 
     LiveStore.subscribe((state) => {
