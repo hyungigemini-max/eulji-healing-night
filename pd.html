@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PD CONTROL — The Healing of Night EULJI</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg: #F6F2E9;
+      --card: #FFFFFF;
+      --navy: #14213D;
+      --sub: #5A6782;
+      --gold: #C89D46;
+      --green: #1E9E63;
+      --red: #D94854;
+      --blue: #2F64D6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 비밀번호 잠금 오버레이 */
+    #lockScreen {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(20, 33, 61, 0.92);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lock-box {
+      background: #fff; padding: 36px; border-radius: 20px; width: 340px; text-align: center;
+    }
+    .lock-box h2 { margin-bottom: 8px; }
+    .lock-box p { color: var(--sub); font-size: 0.9rem; margin-bottom: 18px; }
+    .lock-box input {
+      width: 100%; padding: 12px; font-size: 1.1rem; text-align: center;
+      border: 2px solid #DDD; border-radius: 10px; margin-bottom: 12px;
+    }
+    .lock-box button {
+      width: 100%; padding: 12px; font-size: 1rem; font-weight: 800;
+      background: var(--navy); color: #fff; border: none; border-radius: 10px; cursor: pointer;
+    }
+
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 800; }
+    .mode-pill {
+      font-size: 0.8rem; font-weight: 800; padding: 4px 10px;
+      border-radius: 999px; background: rgba(255,255,255,0.16);
+    }
+
+    .grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1.1fr;
+      gap: 16px;
+      padding: 16px;
+      min-height: 0;
+    }
+
+    .col {
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px solid rgba(20, 33, 61, 0.1);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .col-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid #EEE;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      background: #FCF9F2;
+    }
+
+    .col-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      border: 1.5px solid #E8E4DA;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #FFFDF9;
+    }
+    .card.picked {
+      border-color: var(--gold);
+      background: #FDF7E6;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--sub);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .badge-req {
+      background: #E8F0FE; color: var(--blue);
+      padding: 2px 8px; border-radius: 6px; font-size: 0.78rem;
+    }
+
+    .card-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.88; }
+
+    .btn-approve { background: var(--green); color: #fff; }
+    .btn-reject { background: var(--red); color: #fff; }
+    .btn-pick { background: var(--gold); color: #fff; }
+    .btn-yt { background: #FF0000; color: #fff; }
+    .btn-play { background: var(--navy); color: #fff; }
+    .btn-ghost { background: #EEEAE0; color: var(--navy); }
+
+    .reply-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .reply-row input {
+      flex: 1; padding: 7px 10px; border: 1px solid #D5D0C3; border-radius: 8px; font-size: 0.85rem;
+    }
+
+    /* 우측 음악 관리 탭 */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #EEE;
+      background: #FAF7F0;
+    }
+    .tab {
+      flex: 1; padding: 10px; text-align: center; font-weight: 800; font-size: 0.85rem;
+      cursor: pointer; color: var(--sub); border-bottom: 3px solid transparent;
+    }
+    .tab.active {
+      color: var(--navy); border-bottom-color: var(--gold); background: #fff;
+    }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 800; color: var(--sub); margin-bottom: 4px; }
+    .form-group input, .form-group textarea {
+      width: 100%; padding: 9px 10px; border: 1.5px solid #DDD6C5; border-radius: 8px; font-family: inherit; font-size: 0.9rem;
+    }
+
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .chip {
+      background: #F4ECD8; color: #7C5A14; padding: 5px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; border: 1px solid rgba(200,157,70,0.4);
+    }
+
+    .set-item {
+      border: 1px solid #EAE4D7; border-radius: 10px; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .set-item.active { border: 2px solid var(--gold); background: #FDF7E6; }
+    .set-info { min-width: 0; }
+    .set-info .t { font-weight: 800; font-size: 0.92rem; }
+    .set-info .a { font-size: 0.8rem; color: var(--sub); }
+  </style>
+</head>
+<body>
+  <div id="lockScreen">
+    <div class="lock-box">
+      <h2>🎙️ PD 콘솔 접속</h2>
+      <p>The Healing of Night EULJI</p>
+      <input type="password" id="pwInput" placeholder="비밀번호 입력" />
+      <button onclick="unlock()">입장하기</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>🎙️ The Healing of Night EULJI — PD CONTROL</h1>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span class="mode-pill" id="modeBadge">MODE</span>
+      <button class="btn-pick" onclick="window.open('display.html','_blank')">📺 송출창 열기</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- 1열: 승인 대기 -->
+    <section class="col">
+      <div class="col-head">
+        <span>⏳ 승인 대기 (PENDING)</span>
+        <span id="pendingCount">0건</span>
+      </div>
+      <div class="col-body" id="pendingList"></div>
+    </section>
+
+    <!-- 2열: 송출 중 -->
+    <section class="col">
+      <div class="col-head">
+        <span>📡 송출 중 (ON AIR)</span>
+        <button class="btn-ghost" onclick="LiveStore.setHighlight('')">PD PICK 해제</button>
+      </div>
+      <div class="col-body" id="approvedList"></div>
+    </section>
+
+    <!-- 3열: 음악 & 셋리스트 관리 -->
+    <section class="col">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('setlist', this)">📋 셋리스트 (10)</div>
+        <div class="tab" onclick="switchTab('requests', this)">🎵 신청곡 대기열</div>
+        <div class="tab" onclick="switchTab('manual', this)">✏️ 직접 수정</div>
+      </div>
+
+      <div class="col-body" id="tabSetlist"></div>
+      <div class="col-body" id="tabRequests" style="display:none;"></div>
+      <div class="col-body" id="tabManual" style="display:none;">
+        <div class="form-group">
+          <label>곡 제목</label>
+          <input id="mTitle" placeholder="예: 선물 (Gift)" />
+        </div>
+        <div class="form-group">
+          <label>가수 / 아티스트</label>
+          <input id="mArtist" placeholder="예: 멜로망스" />
+        </div>
+        <div class="form-group">
+          <label>태그 (장르 · 연대 등)</label>
+          <input id="mTag" placeholder="예: 현장 신청곡" />
+        </div>
+        <div class="form-group">
+          <label>신청자 (선택)</label>
+          <input id="mReq" placeholder="예: 행정팀 김과장" />
+        </div>
+        <div class="form-group">
+          <label>PD 한 줄 곡 소개 (아래 원클릭 버튼 활용)</label>
+          <div class="preset-chips" id="presetChips"></div>
+          <textarea id="mIntro" rows="3"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn-yt" onclick="openYouTubeMusic(mArtist.value, mTitle.value)">▶ YT Music 검색</button>
+          <button class="btn-pick" style="flex:1;" onclick="applyManualTrack()">📡 빔프로젝터에 즉시 반영</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    document.getElementById("modeBadge").textContent =
+      LiveStore.mode === "GAS" ? "🟢 구글 시트 실시간 연동" : "🟡 로컬 테스트 모드";
+
+    function unlock() {
+      if (document.getElementById("pwInput").value === APP_CONFIG.PD_PASSWORD) {
+        document.getElementById("lockScreen").style.display = "none";
+      } else {
+        alert("비밀번호가 올바르지 않습니다.");
+      }
+    }
+    document.getElementById("pwInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlock();
+    });
+
+    function switchTab(name, el) {
+      document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("tabSetlist").style.display = name === "setlist" ? "flex" : "none";
+      document.getElementById("tabRequests").style.display = name === "requests" ? "flex" : "none";
+      document.getElementById("tabManual").style.display = name === "manual" ? "flex" : "none";
+    }
+
+    // 원클릭 멘트 프리셋 생성
+    document.getElementById("presetChips").innerHTML = INTRO_PRESETS.map(
+      (p) => `<span class="chip" onclick="document.getElementById('mIntro').value='${p.text}'">${p.label}</span>`
+    ).join("");
+
+    let currentState = { nowPlaying: {}, messages: {} };
+
+    function playSetlistItem(idx) {
+      const s = DEFAULT_SETLIST[idx];
+      LiveStore.setNowPlaying({
+        title: s.title,
+        artist: s.artist,
+        tag: s.tag,
+        intro: s.intro,
+        requester: "",
+        sourceId: s.id
+      });
+    }
+
+    async function playRequestMessage(id) {
+      const m = currentState.messages[id];
+      if (!m) return;
+      const autoIntro = m.text
+        ? `"${m.text}" — ${m.nickname}님의 신청곡입니다.`
+        : `${m.nickname}님의 신청곡! 함께 감상해 보세요.`;
+
+      await LiveStore.setNowPlaying({
+        title: m.songTitle || "현장 신청곡",
+        artist: m.songArtist || "",
+        tag: "🎵 현장 신청곡",
+        intro: autoIntro,
+        requester: m.nickname,
+        sourceId: id
+      });
+      await LiveStore.updateMessage(id, { playStatus: "done" });
+    }
+
+    function sendReply(id) {
+      const input = document.getElementById(`reply_${id}`);
+      if (!input) return;
+      LiveStore.updateMessage(id, { pdReply: input.value.trim() });
+      LiveStore.setHighlight(id);
+    }
+
+    function applyManualTrack() {
+      LiveStore.setNowPlaying({
+        title: document.getElementById("mTitle").value.trim(),
+        artist: document.getElementById("mArtist").value.trim(),
+        tag: document.getElementById("mTag").value.trim() || "LIVE MUSIC",
+        intro: document.getElementById("mIntro").value.trim(),
+        requester: document.getElementById("mReq").value.trim(),
+        sourceId: "manual"
+      });
+      alert("화면이 업데이트되었습니다!");
+    }
+
+    LiveStore.subscribe((state) => {
+      currentState = state;
+      const msgs = Object.values(state.messages || {}).sort((a, b) => b.createdAt - a.createdAt);
+      const pending = msgs.filter((m) => m.status === "pending");
+      const approved = msgs.filter((m) => m.status === "approved");
+      const requests = approved.filter((m) => m.type === "request");
+
+      document.getElementById("pendingCount").textContent = `${pending.length}건`;
+
+      // 1열: 승인 대기
+      document.getElementById("pendingList").innerHTML = pending.length
+        ? pending.map((m) => `
+            <div class="card">
+              <div class="card-meta">
+                <span>${escapeHtml(m.nickname)}</span>
+                ${m.type === "request" ? `<span class="badge-req">🎵 신청곡</span>` : `<span>💬 사연</span>`}
+              </div>
+              ${m.songTitle ? `<div style="font-weight:800; color:#2F64D6; margin-bottom:4px;">🎵 ${escapeHtml(m.songTitle)} ${m.songArtist ? "- " + escapeHtml(m.songArtist) : ""}</div>` : ""}
+              <div class="card-text">${escapeHtml(m.text)}</div>
+              <div class="btn-row">
+                <button class="btn-approve" onclick="LiveStore.updateMessage('${m.id}', {status:'approved'})">✓ 승인</button>
+                <button class="btn-reject" onclick="LiveStore.updateMessage('${m.id}', {status:'rejected'})">✕ 거절</button>
+              </div>
+            </div>
+          `).join("")
+        : `<p style="color:#888; text-align:center; margin-top:30px;">대기 중인 메시지가 없습니다.</p>`;
+
+      // 2열: 송출 중
+      document.getElementById("approvedList").innerHTML = approved.length
+        ? approved.map((m) => `
+            <div class="card ${m.highlighted ? "picked" : ""}">
+              <div class="card-meta">
+                <span>${escapeHtml(m.nickname)} ${m.highlighted ? "⭐ PICK" : ""}</span>
+                ${m.type === "request" ? `<span class="badge-req">🎵 ${escapeHtml(m.songTitle)}</span>` : ""}
+              </div>
+              <div class="card-text">${escapeHtml(m.text)}</div>
+              <div class="btn-row">
+                <button class="btn-pick" onclick="LiveStore.setHighlight('${m.id}')">★ PD PICK</button>
+                ${m.type === "request" ? `
+                  <button class="btn-yt" onclick="openYouTubeMusic('${escapeHtml(m.songArtist)}','${escapeHtml(m.songTitle)}')">YT 검색</button>
+                  <button class="btn-play" onclick="playRequestMessage('${m.id}')">▶ 곡 송출</button>
+                ` : ""}
+                <button class="btn-ghost" onclick="LiveStore.deleteMessage('${m.id}')">삭제</button>
+              </div>
+              <div class="reply-row">
+                <input id="reply_${m.id}" value="${escapeHtml(m.pdReply || "")}" placeholder="PD 답변 입력 후 송출..." />
+                <button class="btn-play" onclick="sendReply('${m.id}')">답변 송출</button>
+              </div>
+            </div>
+          `).join("")
+        : `<p style="color:#888; text-align:center; margin-top:30px;">승인된 메시지가 여기 표시됩니다.</p>`;
+
+      // 3열 - 셋리스트
+      const activeId = state.nowPlaying ? state.nowPlaying.sourceId : "";
+      document.getElementById("tabSetlist").innerHTML = DEFAULT_SETLIST.map((s, idx) => `
+        <div class="set-item ${activeId === s.id ? "active" : ""}">
+          <div class="set-info">
+            <div class="t">${idx + 1}. ${escapeHtml(s.title)}</div>
+            <div class="a">${escapeHtml(s.artist)} · ${escapeHtml(s.tag)}</div>
+          </div>
+          <div class="btn-row" style="flex-shrink:0;">
+            <button class="btn-yt" onclick="openYouTubeMusic('${escapeHtml(s.artist)}','${escapeHtml(s.title)}')">YT</button>
+            <button class="btn-play" onclick="playSetlistItem(${idx})">송출</button>
+          </div>
+        </div>
+      `).join("");
+
+      // 3열 - 신청곡 대기열
+      document.getElementById("tabRequests").innerHTML = requests.length
+        ? requests.map((m) => `
+            <div class="set-item ${activeId === m.id ? "active" : ""}">
+              <div class="set-info">
+                <div class="t">${m.playStatus === "done" ? "✅ " : "🎵 "}${escapeHtml(m.songTitle)}</div>
+                <div class="a">${escapeHtml(m.songArtist || "가수 미입력")} · 신청: ${escapeHtml(m.nickname)}</div>
+              </div>
+              <div class="btn-row" style="flex-shrink:0;">
+                <button class="btn-yt" onclick="openYouTubeMusic('${escapeHtml(m.songArtist)}','${escapeHtml(m.songTitle)}')">YT</button>
+                <button class="btn-play" onclick="playRequestMessage('${m.id}')">송출</button>
+              </div>
+            </div>
+          `).join("")
+        : `<p style="color:#888; text-align:center; margin-top:30px;">승인된 신청곡이 아직 없습니다.</p>`;
+    });
+  </script>
+</body>
+</html>

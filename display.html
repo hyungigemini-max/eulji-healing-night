@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Healing of Night EULJI — ON AIR</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg-cream: #FCF9F2;
+      --bg-warm: #F3EAD8;
+      --navy: #14213D;
+      --navy-soft: #2D3E63;
+      --gold: #C89D46;
+      --gold-light: #F7EBD0;
+      --coral: #E84A5F;
+      --card-bg: rgba(255, 255, 255, 0.88);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Pretendard', -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 20%, #FFFDF8 0%, var(--bg-cream) 45%, var(--bg-warm) 100%);
+      color: var(--navy);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 42px;
+      position: relative;
+    }
+
+    /* 은은한 골드 보케 배경 */
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(60px);
+    }
+    body::before {
+      width: 420px; height: 420px;
+      background: rgba(232, 197, 116, 0.25);
+      top: -120px; right: 8%;
+    }
+    body::after {
+      width: 360px; height: 360px;
+      background: rgba(212, 175, 55, 0.16);
+      bottom: -100px; left: 5%;
+    }
+
+    /* 상단 헤더 */
+    header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+      border-bottom: 2px solid rgba(200, 157, 70, 0.45);
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .brand h1 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 2.35rem;
+      font-weight: 900;
+      color: var(--navy);
+      letter-spacing: -0.5px;
+    }
+
+    .on-air {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--coral);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 14px rgba(232, 74, 95, 0.35);
+    }
+
+    .on-air .dot {
+      width: 10px; height: 10px;
+      background: #fff;
+      border-radius: 50%;
+      animation: pulse 1.3s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy-soft);
+    }
+
+    .meta .clock {
+      font-variant-numeric: tabular-nums;
+      color: var(--navy);
+      font-size: 1.4rem;
+    }
+
+    /* 메인 2단 레이아웃 */
+    main {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 40% 1fr;
+      gap: 32px;
+      min-height: 0;
+    }
+
+    /* 좌측: NOW PLAYING */
+    .music-panel {
+      background: var(--card-bg);
+      border: 2px solid rgba(200, 157, 70, 0.45);
+      border-radius: 28px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(20, 33, 61, 0.07);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 1.5px;
+      margin-bottom: 18px;
+    }
+
+    .equalizer {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 22px;
+    }
+
+    .equalizer span {
+      width: 5px;
+      background: var(--gold);
+      border-radius: 3px;
+      animation: eq 1s ease-in-out infinite;
+    }
+    .equalizer span:nth-child(2) { animation-delay: 0.2s; }
+    .equalizer span:nth-child(3) { animation-delay: 0.4s; }
+    .equalizer span:nth-child(4) { animation-delay: 0.15s; }
+
+    @keyframes eq {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+
+    .track-hero {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    .vinyl {
+      width: 132px;
+      height: 132px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at center, #FFFDF8 0 16%, var(--navy) 17% 20%, #D9B45C 21% 55%, #B88B32 56% 78%, #EED492 79% 100%);
+      box-shadow: 0 10px 26px rgba(200, 157, 70, 0.35), inset 0 0 0 5px rgba(255,255,255,0.5);
+      animation: spin 10s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .track-info { min-width: 0; }
+
+    .track-tag {
+      display: inline-block;
+      background: var(--gold-light);
+      color: #8A6518;
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .track-title {
+      font-size: 2.3rem;
+      font-weight: 900;
+      line-height: 1.2;
+      color: var(--navy);
+      word-break: keep-all;
+      margin-bottom: 6px;
+    }
+
+    .track-artist {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--navy-soft);
+    }
+
+    .intro-box {
+      background: #FBF6E8;
+      border: 1.5px solid rgba(200, 157, 70, 0.45);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 22px;
+    }
+
+    .intro-box .label {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #9A7220;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .intro-box .text {
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--navy);
+      word-break: keep-all;
+    }
+
+    .qr-footer {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-top: 18px;
+      border-top: 1.5px dashed rgba(200, 157, 70, 0.45);
+    }
+
+    .qr-footer img {
+      width: 104px;
+      height: 104px;
+      background: #fff;
+      padding: 6px;
+      border-radius: 14px;
+      border: 2px solid var(--gold);
+    }
+
+    .qr-guide h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .qr-guide p {
+      font-size: 1.05rem;
+      color: var(--navy-soft);
+      line-height: 1.45;
+    }
+
+    /* 우측: 실시간 소통 & 사연 */
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .chat-header h2 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .chat-header .sub {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    /* PD PICK 고정 카드 */
+    #pickContainer {
+      margin-bottom: 16px;
+    }
+
+    .msg-card {
+      background: var(--card-bg);
+      border: 1.5px solid rgba(20, 33, 61, 0.08);
+      border-radius: 20px;
+      padding: 20px 24px;
+      box-shadow: 0 8px 22px rgba(20, 33, 61, 0.05);
+      animation: fadeUp 0.35s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-card.picked {
+      background: linear-gradient(135deg, #FFFDF5 0%, #FBF0D2 100%);
+      border: 3px solid var(--gold);
+      box-shadow: 0 12px 30px rgba(200, 157, 70, 0.28);
+    }
+
+    .msg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .msg-author {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--navy-soft);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .req-badge {
+      background: #EBF1FF;
+      color: #2850A7;
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .pick-badge {
+      background: var(--gold);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    .msg-body {
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--navy);
+      word-break: keep-all;
+    }
+
+    .pd-reply-box {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      border-left: 5px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .pd-reply-box .r-label {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #9A7220;
+      margin-bottom: 4px;
+    }
+
+    .pd-reply-box .r-text {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-right: 6px;
+    }
+
+    .chat-list::-webkit-scrollbar { width: 6px; }
+    .chat-list::-webkit-scrollbar-thumb { background: rgba(200, 157, 70, 0.4); border-radius: 4px; }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--navy-soft);
+      opacity: 0.7;
+      background: rgba(255,255,255,0.5);
+      border-radius: 20px;
+      border: 2px dashed rgba(200, 157, 70, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 id="eventTitle">The Healing of Night EULJI</h1>
+      <span class="on-air"><span class="dot"></span>ON AIR</span>
+    </div>
+    <div class="meta">
+      <span id="msgCount">승인된 사연 0건</span>
+      <span>|</span>
+      <span class="clock" id="clock">00:00</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="music-panel">
+      <div>
+        <div class="panel-label">
+          <span>NOW PLAYING</span>
+          <div class="equalizer"><span></span><span></span><span></span><span></span></div>
+        </div>
+
+        <div class="track-hero">
+          <div class="vinyl"></div>
+          <div class="track-info">
+            <div class="track-tag" id="trackTag">LIVE MUSIC</div>
+            <div class="track-title" id="trackTitle">곡을 선택해 주세요</div>
+            <div class="track-artist" id="trackArtist">The Healing of Night</div>
+          </div>
+        </div>
+
+        <div class="intro-box">
+          <div class="label">
+            <span>PD의 한 줄 곡 소개</span>
+            <span id="trackRequester"></span>
+          </div>
+          <div class="text" id="trackIntro">오늘 밤 을지 가족과 함께하는 따뜻한 힐링 음악 시간입니다.</div>
+        </div>
+      </div>
+
+      <div class="qr-footer">
+        <img id="qrImg" alt="참여 QR코드" />
+        <div class="qr-guide">
+          <h3>📱 참여하기 · QR SCAN</h3>
+          <p>스마트폰 카메라로 QR코드를 스캔해<br />실시간 사연과 신청곡을 보내주세요!</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chat-panel">
+      <div class="chat-header">
+        <h2>✨ 실시간 소통 & 사연</h2>
+        <span class="sub">LIVE CHAT WALL</span>
+      </div>
+
+      <div id="pickContainer"></div>
+      <div class="chat-list" id="chatList"></div>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById("eventTitle").textContent = APP_CONFIG.EVENT_TITLE;
+
+    // QR코드 자동 생성 (같은 폴더의 mobile.html 연결)
+    const mobileUrl = APP_CONFIG.MOBILE_URL || new URL("mobile.html", window.location.href).href;
+    document.getElementById("qrImg").src =
+      `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(mobileUrl)}`;
+
+    // 시계 업데이트
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("clock").textContent = `${hh}:${mm}`;
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
+
+    function renderCard(m, isPick) {
+      const reqHtml = m.type === "request" && m.songTitle
+        ? `<span class="req-badge">🎵 신청곡: ${escapeHtml(m.songTitle)}${m.songArtist ? " - " + escapeHtml(m.songArtist) : ""}</span>`
+        : "";
+      const replyHtml = m.pdReply
+        ? `<div class="pd-reply-box">
+             <div class="r-label">🎙️ PD 답변</div>
+             <div class="r-text">${escapeHtml(m.pdReply)}</div>
+           </div>`
+        : "";
+
+      return `
+        <div class="msg-card ${isPick ? "picked" : ""}">
+          <div class="msg-top">
+            <div class="msg-author">
+              <span>${escapeHtml(m.nickname)}</span>
+              ${reqHtml}
+            </div>
+            ${isPick ? `<span class="pick-badge">★ PD PICK</span>` : ""}
+          </div>
+          <div class="msg-body">${escapeHtml(m.text)}</div>
+          ${replyHtml}
+        </div>
+      `;
+    }
+
+    // 실시간 상태 구독
+    LiveStore.subscribe((state) => {
+      const np = state.nowPlaying || {};
+      document.getElementById("trackTitle").textContent = np.title || "음악 준비 중";
+      document.getElementById("trackArtist").textContent = np.artist || "";
+      document.getElementById("trackTag").textContent = np.tag || "LIVE MUSIC";
+      document.getElementById("trackIntro").textContent = np.intro || "";
+      document.getElementById("trackRequester").textContent = np.requester ? `💌 신청: ${np.requester}` : "";
+
+      const all = Object.values(state.messages || {})
+        .filter((m) => m.status === "approved")
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      document.getElementById("msgCount").textContent = `승인된 사연 ${all.length}건`;
+
+      const picked = all.find((m) => m.highlighted);
+      const others = all.filter((m) => !m.highlighted);
+
+      document.getElementById("pickContainer").innerHTML = picked ? renderCard(picked, true) : "";
+
+      const chatList = document.getElementById("chatList");
+      if (all.length === 0) {
+        chatList.innerHTML = `<div class="empty-state">왼쪽 하단 QR코드를 스캔해<br />첫 번째 사연과 신청곡을 보내주세요! ✨</div>`;
+      } else {
+        chatList.innerHTML = others.slice(0, 12).map((m) => renderCard(m, false)).join("");
+      }
+    });
+  </script>
+</body>
+</html>

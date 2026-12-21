@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>참여하기 — The Healing of Night EULJI</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg: #FCF9F2;
+      --navy: #14213D;
+      --sub: #54617B;
+      --gold: #C89D46;
+      --coral: #E84A5F;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', sans-serif;
+      background: linear-gradient(180deg, #FFFDF8 0%, #F4ECDC 100%);
+      color: var(--navy);
+      min-height: 100vh;
+      padding: 18px 16px 40px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .live-pill {
+      display: inline-block;
+      background: var(--coral);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.8px;
+    }
+
+    .now-strip {
+      background: #fff;
+      border: 1.5px solid rgba(200, 157, 70, 0.5);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 16px rgba(20, 33, 61, 0.05);
+    }
+    .now-strip .lbl { font-size: 0.72rem; font-weight: 800; color: var(--gold); margin-bottom: 4px; }
+    .now-strip .trk { font-size: 1rem; font-weight: 800; }
+
+    .form-card {
+      background: #fff;
+      border: 2px solid rgba(200, 157, 70, 0.55);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 22px;
+      box-shadow: 0 10px 24px rgba(20, 33, 61, 0.06);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mode-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px solid #E5DFD2;
+      background: #FAF7F0;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--sub);
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 800; color: var(--sub); margin-bottom: 5px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #DDD6C5;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #FFFDF9;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #D6AD54 0%, #B88B32 100%);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(184, 139, 50, 0.35);
+    }
+
+    .toast {
+      display: none;
+      margin-top: 10px;
+      background: #E8F7EF;
+      color: #16794B;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .feed-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .feed-list { display: flex; flex-direction: column; gap: 10px; }
+    .feed-item {
+      background: rgba(255,255,255,0.9);
+      border: 1px solid #EAE4D7;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .feed-item.picked { border: 2px solid var(--gold); background: #FFFBF0; }
+    .feed-item .who { font-size: 0.82rem; font-weight: 800; color: var(--sub); margin-bottom: 4px; }
+    .feed-item .txt { font-size: 0.95rem; font-weight: 600; line-height: 1.45; }
+    .feed-item .rep {
+      margin-top: 8px; padding: 8px 10px; background: #FAF3E0;
+      border-left: 3px solid var(--gold); border-radius: 6px; font-size: 0.85rem; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>The Healing of Night EULJI</h1>
+    <span class="live-pill">● LIVE AUDIENCE</span>
+  </header>
+
+  <div class="now-strip">
+    <div class="lbl">🎵 NOW PLAYING</div>
+    <div class="trk" id="nowTrack">음악 준비 중...</div>
+  </div>
+
+  <div class="form-card">
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnChat" onclick="setMode('chat')">💬 자유 사연</button>
+      <button class="mode-btn" id="btnReq" onclick="setMode('request')">🎵 신청곡 보내기</button>
+    </div>
+
+    <div class="field">
+      <label>닉네임 (부서 / 이름)</label>
+      <input id="nickname" placeholder="예: 간호부 김OO" maxlength="20" />
+    </div>
+
+    <div id="requestFields" style="display:none;">
+      <div class="field">
+        <label>신청곡 제목 *</label>
+        <input id="songTitle" placeholder="예: 밤편지" maxlength="40" />
+      </div>
+      <div class="field">
+        <label>가수 (선택)</label>
+        <input id="songArtist" placeholder="예: 아이유" maxlength="30" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label id="msgLabel">메시지 / 사연 (최대 100자)</label>
+      <textarea id="messageText" rows="3" maxlength="100" placeholder="올 한 해 수고한 동료들에게 한마디 남겨주세요!"></textarea>
+    </div>
+
+    <button class="submit-btn" onclick="submitMessage()">메시지 전송하기</button>
+    <div class="toast" id="toast">✨ 전송 완료! PD 승인 후 대강당 스크린에 올라갑니다.</div>
+  </div>
+
+  <div class="feed-title">
+    <span>✨ 실시간 승인된 사연</span>
+    <span style="font-size:0.78rem; color:var(--gold);">LIVE</span>
+  </div>
+  <div class="feed-list" id="feedList"></div>
+
+  <script>
+    let currentMode = "chat";
+    const savedNick = localStorage.getItem("eulji_nick");
+    if (savedNick) document.getElementById("nickname").value = savedNick;
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("btnChat").classList.toggle("active", mode === "chat");
+      document.getElementById("btnReq").classList.toggle("active", mode === "request");
+      document.getElementById("requestFields").style.display = mode === "request" ? "block" : "none";
+      document.getElementById("msgLabel").textContent =
+        mode === "request" ? "신청 사유 / 한마디 (최대 100자)" : "메시지 / 사연 (최대 100자)";
+    }
+
+    async function submitMessage() {
+      const nickname = document.getElementById("nickname").value.trim();
+      const text = document.getElementById("messageText").value.trim();
+      const songTitle = document.getElementById("songTitle").value.trim();
+      const songArtist = document.getElementById("songArtist").value.trim();
+
+      if (!nickname) return alert("닉네임을 입력해 주세요!");
+      if (currentMode === "request" && !songTitle) return alert("신청곡 제목을 입력해 주세요!");
+      if (!text) return alert("메시지를 입력해 주세요!");
+
+      localStorage.setItem("eulji_nick", nickname);
+
+      await LiveStore.addMessage({
+        type: currentMode,
+        nickname,
+        text,
+        songTitle: currentMode === "request" ? songTitle : "",
+        songArtist: currentMode === "request" ? songArtist : ""
+      });
+
+      document.getElementById("messageText").value = "";
+      document.getElementById("songTitle").value = "";
+      document.getElementById("songArtist").value = "";
+
+      const toast = document.getElementById("toast");
+      toast.style.display = "block";
+      setTimeout(() => (toast.style.display = "none"), 3500);
+    }
+
+    LiveStore.subscribe((state) => {
+      const np = state.nowPlaying || {};
+      document.getElementById("nowTrack").textContent =
+        np.title ? `${np.title}${np.artist ? " — " + np.artist : ""}` : "음악 준비 중...";
+
+      const approved = Object.values(state.messages || {})
+        .filter((m) => m.status === "approved")
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      document.getElementById("feedList").innerHTML = approved.length
+        ? approved.slice(0, 15).map((m) => `
+            <div class="feed-item ${m.highlighted ? "picked" : ""}">
+              <div class="who">
+                ${escapeHtml(m.nickname)}
+                ${m.type === "request" && m.songTitle ? ` · 🎵 ${escapeHtml(m.songTitle)}` : ""}
+                ${m.highlighted ? " ⭐ PD PICK" : ""}
+              </div>
+              <div class="txt">${escapeHtml(m.text)}</div>
+              ${m.pdReply ? `<div class="rep">🎙️ PD: ${escapeHtml(m.pdReply)}</div>` : ""}
+            </div>
+          `).join("")
+        : `<p style="text-align:center; color:#888; font-size:0.9rem; padding:20px;">첫 번째 사연의 주인공이 되어보세요!</p>`;
+    });
+  </script>
+</body>
+</html>
