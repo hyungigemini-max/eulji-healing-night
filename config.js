@@ -1,13 +1,12 @@
 // ============================================================
-// The Healing of Night EULJI — 공통 설정 & 셋리스트 (Google Sheets 연동)
+// The Healing of Night EULJI — 공통 설정 & 셋리스트 (v2)
 // ============================================================
 
 const APP_CONFIG = {
   EVENT_TITLE: "The Healing of Night EULJI",
-  PD_PASSWORD: "2026", // PD 콘솔 접속 비밀번호
-  MOBILE_URL: "",      // 비워두면 display.html 주소 기준으로 mobile.html 자동 연결
+  PD_PASSWORD: "eulji2026!", // PD 콘솔 접속 비밀번호 (원하는 값으로 변경 가능)
+  MOBILE_URL: "",            // 비워두면 display.html 주소 기준으로 mobile.html 자동 연결
 
-  // Google Apps Script 웹 앱 URL 적용 완료
   GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbwKrlh6DrxiWPcgeZWnxHdEvbyZr88p64jgKq1yieE4T_OfW56QpuoOPFCpjy1bWzsd2g/exec"
 };
 
@@ -33,6 +32,13 @@ const INTRO_PRESETS = [
   { label: "💛 연말 응원", text: "수고한 우리 모두에게 건네는 따뜻한 연말 응원가" }
 ];
 
+// 긴급 공지 배너 프리셋
+const ANNOUNCE_PRESETS = [
+  { label: "🎁 경품 추첨", text: "잠시 후 사연 참여자 대상 깜짝 경품 추첨이 시작됩니다! QR로 참여해 보세요!" },
+  { label: "⏰ 신청곡 마감", text: "신청곡 접수 마감 5분 전입니다! 듣고 싶은 노래를 지금 바로 보내주세요!" },
+  { label: "📸 포토타임", text: "오늘 밤의 추억을 남겨보세요! 잠시 후 단체 사진 촬영이 진행됩니다." }
+];
+
 function escapeHtml(str) {
   if (!str) return "";
   return String(str)
@@ -54,7 +60,7 @@ function openYouTubeMusic(artist, title) {
 const LiveStore = (() => {
   const GAS_URL = (APP_CONFIG.GAS_WEB_APP_URL || "").trim();
   const isGas = Boolean(GAS_URL);
-  const STORAGE_KEY = "eulji_healing_night_state_v1";
+  const STORAGE_KEY = "eulji_healing_night_state_v2";
   const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("eulji_live_sync") : null;
 
   let activeCallback = null;
@@ -74,6 +80,8 @@ const LiveStore = (() => {
         requester: "",
         sourceId: DEFAULT_SETLIST[0].id
       },
+      announcement: "",
+      luckyDraw: null,
       messages: {}
     };
   }
@@ -96,6 +104,8 @@ const LiveStore = (() => {
     if (!activeCallback || !state) return;
     const normalized = {
       nowPlaying: state.nowPlaying || {},
+      announcement: state.announcement || "",
+      luckyDraw: state.luckyDraw || null,
       messages: state.messages || {}
     };
     const nextJson = JSON.stringify(normalized);
@@ -109,25 +119,39 @@ const LiveStore = (() => {
     if (!isGas || isFetching || document.hidden) return;
     isFetching = true;
     try {
-      const res = await fetch(`${GAS_URL}?t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${GAS_URL}?t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow",
+        cache: "no-store"
+      });
       if (!res.ok) return;
-      const data = await res.json();
-      emitIfChanged(data);
+      const text = await res.text();
+      try {
+        emitIfChanged(JSON.parse(text));
+      } catch {
+        console.error("GAS 응답 파싱 실패(배포 권한 확인 필요):", text.slice(0, 150));
+      }
     } catch (err) {
-      console.warn("조회 재시도 대기:", err);
+      console.warn("GAS 조회 재시도 대기:", err);
     } finally {
       isFetching = false;
     }
   }
 
   async function postGas(action, payload) {
-    // text/plain 사용으로 CORS preflight 없이 JSON 응답 수신
     const res = await fetch(GAS_URL, {
       method: "POST",
+      redirect: "follow",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action, ...payload })
     });
-    const data = await res.json();
+    const text = await res.text();
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Error("구글 시트 연동 오류: Apps Script 배포 상태를 확인해 주세요.");
+    }
     if (!data.ok) throw new Error(data.error || "요청 실패");
     if (data.state) emitIfChanged(data.state);
     return data;
@@ -139,10 +163,11 @@ const LiveStore = (() => {
     subscribe(callback) {
       activeCallback = callback;
       if (isGas) {
+        emitIfChanged(getDefaultState());
         fetchGasState();
         const intervalMs = isMobilePage
-          ? 10000 + Math.floor(Math.random() * 2000) // 모바일: 10~12초 분산 폴링
-          : 2500;                                    // 전광판·PD: 2.5초 폴링
+          ? 10000 + Math.floor(Math.random() * 2000)
+          : 2500;
         if (pollTimer) clearInterval(pollTimer);
         pollTimer = setInterval(fetchGasState, intervalMs);
         document.addEventListener("visibilitychange", () => {
@@ -183,9 +208,7 @@ const LiveStore = (() => {
     },
 
     async updateMessage(id, patch) {
-      if (isGas) {
-        return postGas("updateMessage", { id, patch });
-      }
+      if (isGas) return postGas("updateMessage", { id, patch });
       const state = loadLocal();
       if (state.messages[id]) {
         state.messages[id] = { ...state.messages[id], ...patch };
@@ -194,10 +217,19 @@ const LiveStore = (() => {
       }
     },
 
+    async replyAndPick(id, pdReply) {
+      if (isGas) return postGas("replyAndPick", { id, pdReply });
+      const state = loadLocal();
+      Object.keys(state.messages).forEach((k) => {
+        state.messages[k].highlighted = (k === id);
+      });
+      if (state.messages[id]) state.messages[id].pdReply = pdReply;
+      saveLocal(state);
+      emitIfChanged(state);
+    },
+
     async setHighlight(targetId) {
-      if (isGas) {
-        return postGas("setHighlight", { targetId: targetId || "" });
-      }
+      if (isGas) return postGas("setHighlight", { targetId: targetId || "" });
       const state = loadLocal();
       Object.keys(state.messages).forEach((k) => {
         state.messages[k].highlighted = (k === targetId);
@@ -207,9 +239,7 @@ const LiveStore = (() => {
     },
 
     async deleteMessage(id) {
-      if (isGas) {
-        return postGas("deleteMessage", { id });
-      }
+      if (isGas) return postGas("deleteMessage", { id });
       const state = loadLocal();
       delete state.messages[id];
       saveLocal(state);
@@ -226,11 +256,25 @@ const LiveStore = (() => {
         sourceId: track.sourceId || "",
         updatedAt: Date.now()
       };
-      if (isGas) {
-        return postGas("setNowPlaying", { track: payload });
-      }
+      if (isGas) return postGas("setNowPlaying", { track: payload });
       const state = loadLocal();
       state.nowPlaying = payload;
+      saveLocal(state);
+      emitIfChanged(state);
+    },
+
+    async setAnnouncement(text) {
+      if (isGas) return postGas("setAnnouncement", { text: text || "" });
+      const state = loadLocal();
+      state.announcement = text || "";
+      saveLocal(state);
+      emitIfChanged(state);
+    },
+
+    async setLuckyDraw(winner) {
+      if (isGas) return postGas("setLuckyDraw", { winner: winner || null });
+      const state = loadLocal();
+      state.luckyDraw = winner || null;
       saveLocal(state);
       emitIfChanged(state);
     }
